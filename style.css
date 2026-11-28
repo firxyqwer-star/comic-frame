@@ -1,0 +1,1701 @@
+/* 漫格 · 对话漫画 — 工作台界面 */
+
+.cf-dialog {
+    --ink: #12100d;
+    --ink-1: #181512;
+    --ink-2: #211d19;
+    --ink-3: #2b251f;
+    --paper: #f7f2e6;
+    --cream: #fffdf7;
+    --text: #efe8da;
+    --muted: #a89d8a;
+    --line: rgba(239, 232, 218, 0.12);
+    --line-2: rgba(239, 232, 218, 0.24);
+    --accent: #cf4a32;
+    --accent-2: #e3a34c;
+    --moss: #a9c08c;
+    --danger: #e0664f;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+    --sans: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+    --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+
+    width: min(1300px, 96vw);
+    max-width: min(1300px, 96vw);
+    height: min(980px, 92vh);
+    max-height: 92vh;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
+    background:
+        radial-gradient(1100px 520px at 12% -8%, rgba(207, 74, 50, 0.16), transparent 62%),
+        radial-gradient(900px 480px at 104% -4%, rgba(227, 163, 76, 0.1), transparent 55%),
+        var(--ink);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    overflow: hidden;
+}
+
+.cf-dialog::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.045) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.cf-dialog::backdrop {
+    background: rgba(6, 5, 4, 0.72);
+    backdrop-filter: blur(6px);
+}
+
+.cf-dialog,
+.cf-dialog *,
+.cf-settings,
+.cf-settings * {
+    box-sizing: border-box;
+}
+
+.cf-dialog ::selection {
+    background: rgba(207, 74, 50, 0.35);
+    color: var(--cream);
+}
+
+.cf-dialog *::-webkit-scrollbar,
+.cf-settings *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.cf-dialog *::-webkit-scrollbar-thumb,
+.cf-settings *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(239, 232, 218, 0.18);
+}
+
+.cf-dialog *::-webkit-scrollbar-track,
+.cf-settings *::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.cf-dialog [hidden] {
+    display: none !important;
+}
+
+.cf-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.cf-dialog.cf-is-draft {
+    height: auto;
+    min-height: 560px;
+}
+
+.cf-dialog.cf-is-draft .cf-shell {
+    height: auto;
+    max-height: 92vh;
+}
+
+.cf-dialog.cf-is-draft .cf-body {
+    min-height: 0;
+    overflow: auto;
+}
+
+.cf-dialog.cf-is-draft .cf-setup {
+    overflow: visible;
+}
+
+.cf-dialog.cf-is-draft .cf-head-actions .cf-btn:not(.cf-icon-btn) {
+    display: none;
+}
+
+.cf-dialog.cf-is-draft .cf-foot-keys {
+    display: none;
+}
+
+/* ---------------------------------------------------------------- 顶部 */
+
+.cf-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: none;
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.cf-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex: none;
+}
+
+.cf-seal {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: var(--cream);
+    font-family: var(--serif);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1;
+    transform: rotate(-3deg);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.38);
+}
+
+.cf-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.cf-brand-text strong {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+.cf-brand-text span {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.28em;
+    color: var(--muted);
+}
+
+.cf-project {
+    flex: 1;
+    min-width: 0;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+}
+
+.cf-title {
+    margin: 0 0 3px;
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cf-meta {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cf-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+}
+
+/* ---------------------------------------------------------------- 按钮 */
+
+.cf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid var(--line-2);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.cf-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.32);
+    transform: translateY(-1px);
+}
+
+.cf-btn:active {
+    transform: translateY(0);
+}
+
+.cf-btn:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
+}
+
+.cf-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.cf-ico {
+    display: inline-flex;
+    flex: none;
+}
+
+.cf-ico svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.cf-btn-primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(207, 74, 50, 0.26);
+}
+
+.cf-btn-primary:hover {
+    background: #dc5942;
+}
+
+.cf-btn-ghost {
+    background: transparent;
+}
+
+.cf-btn-danger {
+    background: rgba(224, 102, 79, 0.1);
+    border-color: rgba(224, 102, 79, 0.48);
+    color: #ffb9a8;
+}
+
+.cf-btn-icon {
+    width: 34px;
+    padding: 0;
+}
+
+.cf-wide {
+    width: 100%;
+    height: 38px;
+}
+
+/* ---------------------------------------------------------------- 进度 */
+
+.cf-progress {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 26px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.24);
+    overflow: hidden;
+}
+
+.cf-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 14px rgba(207, 74, 50, 0.65);
+    transition: width 0.5s ease;
+}
+
+.cf-progress-text {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.cf-progress.is-planning .cf-bar {
+    width: 36% !important;
+    animation: cf-indeterminate 1.5s ease-in-out infinite;
+}
+
+@keyframes cf-indeterminate {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(310%); }
+}
+
+/* ---------------------------------------------------------------- 工作区 */
+
+.cf-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.cf-body.cf-has-panels {
+    grid-template-columns: minmax(0, 1fr) 344px;
+}
+
+.cf-setup {
+    grid-column: 1 / -1;
+    min-height: 0;
+    overflow: auto;
+    padding: 28px 32px 30px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 0.92fr);
+    gap: 34px;
+    align-items: start;
+}
+
+.cf-stage {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px 0;
+    background-image: radial-gradient(rgba(239, 232, 218, 0.1) 1px, transparent 1px);
+    background-size: 15px 15px;
+    background-position: center top;
+}
+
+.cf-side {
+    min-height: 0;
+    overflow: auto;
+    padding: 18px 18px 22px;
+    border-left: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* ---------------------------------------------------------------- 封面 / 空状态 */
+
+.cf-hero {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    padding-top: 8px;
+}
+
+.cf-hero-art {
+    position: relative;
+    width: 196px;
+    height: 258px;
+    background: var(--paper);
+    border: 6px solid #0d0b09;
+    border-radius: 3px;
+    box-shadow: 14px 16px 0 rgba(0, 0, 0, 0.32);
+    transform: rotate(-2.2deg);
+    overflow: hidden;
+}
+
+.cf-hero-frame {
+    position: absolute;
+    border: 2px solid #0d0b09;
+}
+
+.cf-hero-frame.f1 {
+    inset: 12px 12px 52% 12px;
+    background: rgba(207, 74, 50, 0.14);
+}
+
+.cf-hero-frame.f2 {
+    inset: 52% 52% 12px 12px;
+    background: rgba(227, 163, 76, 0.2);
+}
+
+.cf-hero-sun {
+    position: absolute;
+    right: 16px;
+    bottom: 66px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.9;
+}
+
+.cf-hero-ink {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    font-family: var(--serif);
+    font-size: 70px;
+    font-weight: 700;
+    line-height: 1;
+    color: #0d0b09;
+    opacity: 0.9;
+}
+
+.cf-hero-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(13, 11, 9, 0.9) 0.9px, transparent 0.9px);
+    background-size: 7px 7px;
+    opacity: 0.13;
+}
+
+.cf-hero-copy {
+    min-width: 0;
+}
+
+.cf-kicker {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    color: var(--accent-2);
+    text-transform: uppercase;
+}
+
+.cf-hero-title {
+    margin: 12px 0 10px;
+    font-family: var(--serif);
+    font-size: clamp(26px, 3.1vw, 36px);
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: 0.02em;
+}
+
+.cf-hero-lead {
+    margin: 0;
+    max-width: 30em;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--muted);
+}
+
+.cf-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+}
+
+.cf-steps li {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.cf-steps b {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--accent-2);
+    letter-spacing: 0.08em;
+}
+
+/* ---------------------------------------------------------------- 改编表单 */
+
+.cf-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.cf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.cf-field-inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+}
+
+.cf-field-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #b3a794;
+    text-transform: uppercase;
+}
+
+.cf-grow {
+    grid-column: 1 / -1;
+}
+
+.cf-source {
+    min-height: 148px;
+    max-height: 34vh;
+    padding: 12px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.24);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.68;
+    resize: vertical;
+}
+
+.cf-source:focus,
+.cf-tags:focus,
+.cf-seed-input:focus,
+.cf-form select:focus {
+    outline: none;
+    border-color: rgba(227, 163, 76, 0.65);
+    box-shadow: 0 0 0 3px rgba(227, 163, 76, 0.12);
+}
+
+.cf-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.cf-controls .cf-field-inline {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.cf-form select,
+.cf-form input {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.26);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12.5px;
+}
+
+.cf-form select option {
+    background: var(--ink-2);
+    color: var(--text);
+}
+
+.cf-hint {
+    margin: 0;
+    max-width: 34em;
+    font-size: 11px;
+    line-height: 1.65;
+    color: rgba(168, 157, 138, 0.85);
+}
+
+.cf-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.cf-actions .cf-wide {
+    flex: none;
+    width: auto;
+    min-width: 158px;
+    padding: 0 20px;
+}
+
+/* ---------------------------------------------------------------- 舞台工具条 */
+
+.cf-stage-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex: none;
+    padding: 2px 2px 10px;
+}
+
+.cf-count {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+}
+
+.cf-bar-field {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.cf-bar-label {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.cf-layout-select {
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 11px;
+}
+
+.cf-bar-spacer {
+    flex: 1;
+}
+
+.cf-stage-bar .cf-btn {
+    height: 30px;
+    font-size: 11.5px;
+}
+
+.cf-mobile-only {
+    display: none !important;
+}
+
+/* ---------------------------------------------------------------- 画页 */
+
+.cf-canvas {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 6px 0 26px;
+}
+
+.cf-sheet {
+    width: min(100%, 600px);
+    aspect-ratio: 3 / 4;
+    flex: none;
+    background: var(--paper);
+    border: 6px solid #0d0b09;
+    border-radius: 2px;
+    box-shadow: 0 34px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.cf-grid {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    grid-template-rows: repeat(32, 1fr);
+    gap: 6px;
+    padding: 6px;
+    height: 100%;
+    background: var(--paper);
+}
+
+.cf-panel {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border: 2.5px solid #0d0b09;
+    border-radius: 1px;
+    background: #1b1815;
+    container-type: inline-size;
+    cursor: pointer;
+    transition: outline-color 0.18s ease, filter 0.18s ease;
+    outline: 3px solid transparent;
+    outline-offset: -3px;
+}
+
+.cf-panel:hover {
+    outline-color: rgba(227, 163, 76, 0.45);
+}
+
+.cf-panel:focus-visible {
+    outline-color: rgba(227, 163, 76, 0.85);
+}
+
+.cf-panel.is-selected {
+    outline-color: var(--accent-2);
+}
+
+.cf-panel.is-selected .cf-tools {
+    opacity: 1;
+    transform: none;
+}
+
+.cf-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    user-select: none;
+}
+
+/* 气泡 */
+
+.cf-anchor {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1cqw;
+    max-width: 47%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.cf-anchor[data-anchor="tl"] { top: 2.4%; left: 2.4%; align-items: flex-start; }
+.cf-anchor[data-anchor="tr"] { top: 2.4%; right: 2.4%; align-items: flex-end; }
+.cf-anchor[data-anchor="bl"] { bottom: 2.4%; left: 2.4%; align-items: flex-start; flex-direction: column-reverse; }
+.cf-anchor[data-anchor="br"] { bottom: 2.4%; right: 2.4%; align-items: flex-end; flex-direction: column-reverse; }
+
+.cf-bubble {
+    position: relative;
+    max-width: 100%;
+    padding: 0.5em 0.72em;
+    border: 2.5px solid #0d0b09;
+    border-radius: 14px;
+    background: var(--cream);
+    color: #15130f;
+    font-family: var(--sans);
+    font-size: clamp(11px, 3.2cqw, 18px);
+    font-weight: 600;
+    line-height: 1.34;
+    box-shadow: 2px 3px 0 rgba(21, 19, 15, 0.18);
+}
+
+.cf-who {
+    display: block;
+    margin-bottom: 0.1em;
+    font-family: var(--mono);
+    font-size: 0.68em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #7d7568;
+}
+
+.cf-say {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.cf-bubble::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    bottom: -7.5px;
+    background: var(--cream);
+    border-right: 2.5px solid #0d0b09;
+    border-bottom: 2.5px solid #0d0b09;
+    transform: rotate(45deg);
+}
+
+.cf-anchor[data-anchor="tl"] .cf-bubble::after,
+.cf-anchor[data-anchor="bl"] .cf-bubble::after { left: 20px; }
+.cf-anchor[data-anchor="tr"] .cf-bubble::after,
+.cf-anchor[data-anchor="br"] .cf-bubble::after { right: 20px; }
+
+.cf-anchor[data-anchor="bl"] .cf-bubble::after,
+.cf-anchor[data-anchor="br"] .cf-bubble::after {
+    top: -7.5px;
+    bottom: auto;
+    border-right: none;
+    border-bottom: none;
+    border-left: 2.5px solid #0d0b09;
+    border-top: 2.5px solid #0d0b09;
+}
+
+/* 旁白与拟声 */
+
+.cf-caption {
+    position: absolute;
+    top: 2.4%;
+    left: 2.4%;
+    right: 2.4%;
+    z-index: 3;
+    padding: 0.35em 0.55em;
+    border: 2px solid #0d0b09;
+    background: rgba(255, 253, 247, 0.94);
+    color: #15130f;
+    font-size: clamp(9px, 2.5cqw, 15px);
+    font-weight: 600;
+    line-height: 1.38;
+}
+
+.cf-panel:has(.cf-caption) .cf-anchor[data-anchor="tl"],
+.cf-panel:has(.cf-caption) .cf-anchor[data-anchor="tr"] {
+    top: 15%;
+}
+
+.cf-sfx {
+    position: absolute;
+    right: 3%;
+    bottom: 3%;
+    z-index: 3;
+    font-family: var(--sans);
+    font-size: clamp(16px, 6.4cqw, 40px);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: #15130f;
+    transform: rotate(-8deg);
+    -webkit-text-stroke: 3px var(--cream);
+    paint-order: stroke fill;
+    text-shadow: 3px 3px 0 rgba(21, 19, 15, 0.2);
+    pointer-events: none;
+}
+
+.cf-panel:has(.cf-anchor[data-anchor="br"]) .cf-sfx {
+    right: auto;
+    left: 4%;
+    transform: rotate(7deg);
+}
+
+/* 状态 */
+
+.cf-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px;
+    overflow: auto;
+    text-align: center;
+    background: rgba(17, 15, 12, 0.62);
+    color: #f4efe3;
+    font-size: clamp(10px, 2.8cqw, 13px);
+    backdrop-filter: blur(2px);
+}
+
+.cf-overlay-generating {
+    background: rgba(17, 15, 12, 0.5);
+}
+
+.cf-overlay-generating::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 24%, rgba(255, 255, 255, 0.09) 46%, transparent 68%);
+    background-size: 220% 100%;
+    animation: cf-shimmer 2.4s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes cf-shimmer {
+    from { background-position: 140% 0; }
+    to { background-position: -80% 0; }
+}
+
+.cf-overlay-error {
+    background: rgba(34, 13, 10, 0.74);
+}
+
+.cf-overlay-text {
+    margin: 0;
+    max-width: 92%;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.cf-spin {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, 0.26);
+    border-top-color: var(--accent-2);
+    border-radius: 50%;
+    animation: cf-spin 0.9s linear infinite;
+}
+
+@keyframes cf-spin {
+    to { transform: rotate(360deg); }
+}
+
+.cf-small {
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 253, 247, 0.5);
+    border-radius: 999px;
+    background: rgba(17, 15, 12, 0.7);
+    color: #f7f4ea;
+    font-family: var(--sans);
+    font-size: 11px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.cf-small:hover {
+    background: var(--accent);
+    border-color: transparent;
+}
+
+.cf-tools {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 5;
+    display: flex;
+    gap: 5px;
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.cf-panel:hover .cf-tools,
+.cf-panel:focus-within .cf-tools {
+    opacity: 1;
+    transform: none;
+}
+
+@media (hover: none) {
+    .cf-tools { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------------- 单格栏 */
+
+.cf-side-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.cf-side-head {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.cf-side-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.cf-pill {
+    padding: 2px 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+
+.cf-pill[data-tone="ok"] {
+    color: var(--moss);
+    border-color: rgba(169, 192, 140, 0.42);
+    background: rgba(169, 192, 140, 0.08);
+}
+
+.cf-pill[data-tone="busy"] {
+    color: var(--accent-2);
+    border-color: rgba(227, 163, 76, 0.42);
+    background: rgba(227, 163, 76, 0.08);
+    animation: cf-breathe 1.8s ease-in-out infinite;
+}
+
+.cf-pill[data-tone="bad"] {
+    color: #ffb1a1;
+    border-color: rgba(224, 102, 79, 0.45);
+    background: rgba(224, 102, 79, 0.1);
+}
+
+@keyframes cf-breathe {
+    50% { opacity: 0.55; }
+}
+
+.cf-side-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.cf-side-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.72;
+    color: var(--muted);
+}
+
+.cf-side-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.cf-tag {
+    padding: 3px 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.5;
+}
+
+.cf-side-block {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.cf-side-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.cf-dialogue {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.cf-dialogue li {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 3px 8px;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.cf-anchor-tag {
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding: 1px 3px;
+    border: 1px solid rgba(227, 163, 76, 0.35);
+    border-radius: 4px;
+    color: var(--accent-2);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.cf-dialogue strong {
+    color: var(--text);
+    font-weight: 600;
+    font-size: 11.5px;
+}
+
+.cf-line-text {
+    color: var(--muted);
+}
+
+.cf-side-field {
+    gap: 6px;
+}
+
+.cf-tags {
+    min-height: 96px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.22);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.cf-seed-row {
+    display: flex;
+    gap: 8px;
+}
+
+.cf-seed-input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.22);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+}
+
+.cf-side-detail {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 11.5px;
+}
+
+.cf-side-detail summary {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.cf-prompt {
+    margin: 8px 0 0;
+    padding: 9px 10px;
+    max-height: 150px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.3);
+    color: #cfc8ba;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.cf-side-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.cf-side-actions .cf-primary {
+    flex: 1;
+}
+
+.cf-side-error {
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid rgba(224, 102, 79, 0.35);
+    border-radius: 8px;
+    background: rgba(224, 102, 79, 0.1);
+    color: #ffb1a1;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.cf-side-note {
+    margin: 0;
+    color: rgba(168, 157, 138, 0.7);
+    font-size: 10.5px;
+    line-height: 1.65;
+}
+
+/* ---------------------------------------------------------------- 底部 */
+
+.cf-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: none;
+    padding: 8px 20px;
+    border-top: 1px solid var(--line);
+    color: rgba(168, 157, 138, 0.55);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+}
+
+.cf-foot-keys {
+    white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- 消息入口 */
+
+.cf-msg-button {
+    cursor: pointer;
+    opacity: 0.72;
+    transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.cf-msg-button:hover {
+    opacity: 1;
+    color: #cf4a32;
+}
+
+.cf-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 8px;
+    border: 1px solid rgba(207, 74, 50, 0.35);
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgba(207, 74, 50, 0.12), rgba(255, 255, 255, 0.02));
+    cursor: pointer;
+    max-width: 100%;
+    transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+}
+
+.cf-strip:hover,
+.cf-strip:focus-visible {
+    border-color: rgba(207, 74, 50, 0.72);
+    background: linear-gradient(120deg, rgba(207, 74, 50, 0.2), rgba(255, 255, 255, 0.03));
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.cf-strip-cover {
+    position: relative;
+    flex: none;
+    width: 54px;
+    height: 68px;
+    overflow: hidden;
+    border: 1px solid rgba(13, 11, 9, 0.7);
+    border-radius: 6px;
+    background: #f7f2e6;
+}
+
+.cf-strip-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.cf-strip-cover.empty {
+    background-image:
+        linear-gradient(135deg, transparent 46%, rgba(207, 74, 50, 0.25) 46%, rgba(207, 74, 50, 0.25) 54%, transparent 54%),
+        radial-gradient(rgba(13, 11, 9, 0.35) 0.8px, transparent 0.8px);
+    background-size: 100% 100%, 7px 7px;
+}
+
+.cf-strip-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.cf-strip-title {
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cf-strip-meta {
+    color: var(--SmartThemeQuoteColor, #999);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+}
+
+.cf-strip-cta {
+    margin-left: auto;
+    padding-right: 4px;
+    color: #cf4a32;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- 扩展设置 */
+
+.cf-settings {
+    margin-bottom: 8px;
+    --cf-s-line: var(--SmartThemeBorderColor, rgba(127, 127, 127, 0.3));
+    --cf-s-muted: var(--SmartThemeQuoteColor, #9a9285);
+    --cf-s-text: var(--SmartThemeBodyColor, inherit);
+    --cf-s-fill: rgba(127, 127, 127, 0.08);
+    --cf-s-fill-2: rgba(127, 127, 127, 0.16);
+}
+
+.cf-settings > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+}
+
+.cf-settings > summary::before {
+    content: "漫";
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border-radius: 4px;
+    background: #cf4a32;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    transform: rotate(-3deg);
+}
+
+.cf-settings .cf-help {
+    margin: 4px 0 8px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--cf-s-muted);
+}
+
+.cf-settings .cf-conn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0;
+}
+
+.cf-settings .cf-conn .cf-status {
+    grid-column: 1 / -1;
+    margin: 0;
+    min-height: 1.2em;
+    font-size: 11px;
+    color: var(--cf-s-muted);
+}
+
+.cf-settings .cf-status[data-ok="1"] { color: #7fc48a; }
+.cf-settings .cf-status[data-ok="0"] { color: #e0705c; }
+
+.cf-settings .cf-sub {
+    margin: 10px 0;
+    padding: 9px 11px;
+    border: 1px solid var(--cf-s-line);
+    border-radius: 11px;
+    background: var(--cf-s-fill);
+}
+
+.cf-settings .cf-chip {
+    border: 1px solid var(--cf-s-line);
+    background: var(--cf-s-fill);
+}
+
+.cf-settings .cf-sub > summary {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+}
+
+.cf-settings .cf-sub2 {
+    margin: 8px 0 4px;
+    font-size: 11.5px;
+}
+
+.cf-settings .cf-sub2 > summary {
+    color: var(--cf-s-muted);
+    cursor: pointer;
+}
+
+.cf-settings .cf-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0;
+}
+
+.cf-settings .cf-row-inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.cf-settings .cf-row-inline .text_pole {
+    flex: 1;
+    min-width: 0;
+}
+
+.cf-row-label {
+    font-size: 11px;
+    color: var(--cf-s-muted);
+    white-space: nowrap;
+}
+
+.cf-settings .cf-workflow {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--cf-s-line);
+    border-radius: 8px;
+    background: var(--cf-s-fill);
+    color: var(--cf-s-text);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.cf-settings .cf-workflow:focus {
+    outline: none;
+    border-color: rgba(227, 163, 76, 0.6);
+}
+
+.cf-settings .cf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+}
+
+.cf-settings .cf-btn {
+    height: auto;
+    min-height: 28px;
+    padding: 5px 10px;
+    border: 1px solid var(--cf-s-line);
+    border-radius: 7px;
+    background: var(--cf-s-fill);
+    color: var(--cf-s-text);
+    font-size: 11.5px;
+    line-height: 1.4;
+    white-space: normal;
+    text-align: center;
+}
+
+.cf-settings .cf-btn:hover {
+    background: var(--cf-s-fill-2);
+    border-color: var(--SmartThemeBorderColor, rgba(127, 127, 127, 0.5));
+}
+
+.cf-file {
+    position: relative;
+    overflow: hidden;
+}
+
+.cf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 8px 0 4px;
+}
+
+.cf-chip {
+    padding: 2px 7px;
+    border: 1px solid var(--cf-s-line);
+    border-radius: 999px;
+    background: var(--cf-s-fill);
+    color: var(--cf-s-muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+}
+
+.cf-chip[data-bad="1"] {
+    border-color: rgba(224, 112, 92, 0.6);
+    color: #e0705c;
+}
+
+.cf-chip-muted {
+    border-style: dashed;
+    opacity: 0.75;
+}
+
+.cf-toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 6px 0;
+    font-size: 11.5px;
+    color: var(--cf-s-muted);
+    cursor: pointer;
+}
+
+.cf-toggle input {
+    margin: 0;
+}
+
+/* ---------------------------------------------------------------- 窄屏 */
+
+@media (max-width: 1120px) {
+    .cf-body.cf-has-panels {
+        grid-template-columns: minmax(0, 1fr) 306px;
+    }
+
+    .cf-setup {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 22px 24px;
+    }
+
+    .cf-hero {
+        grid-template-columns: 150px minmax(0, 1fr);
+    }
+
+    .cf-hero-art {
+        width: 150px;
+        height: 200px;
+    }
+
+    .cf-hero-ink {
+        font-size: 58px;
+    }
+}
+
+@media (max-width: 860px) {
+    .cf-dialog {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: none;
+        border-radius: 0;
+    }
+
+    .cf-head {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        padding: 10px 14px;
+    }
+
+    .cf-project {
+        order: 3;
+        flex-basis: 100%;
+        padding-left: 0;
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding-top: 8px;
+    }
+
+    .cf-title {
+        font-size: 17px;
+    }
+
+    .cf-head-actions {
+        margin-left: auto;
+    }
+
+    .cf-head-actions .cf-ghost .cf-btn-label {
+        display: none;
+    }
+
+    .cf-head-actions .cf-ghost {
+        width: 34px;
+        padding: 0;
+    }
+
+    .cf-body.cf-has-panels {
+        display: block;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .cf-body,
+    .cf-body.cf-has-panels {
+        overflow: auto;
+    }
+
+    .cf-stage {
+        padding: 10px 12px 0;
+    }
+
+    .cf-canvas {
+        overflow: visible;
+    }
+
+    .cf-side {
+        max-height: none;
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding: 14px 14px 18px;
+    }
+
+    .cf-mobile-only {
+        display: inline-flex !important;
+    }
+
+    .cf-setup {
+        padding: 18px 14px 24px;
+    }
+
+    .cf-hero {
+        grid-template-columns: 1fr;
+    }
+
+    .cf-hero-art {
+        display: none;
+    }
+
+    .cf-hero-title {
+        font-size: 25px;
+    }
+
+    .cf-foot {
+        display: none;
+    }
+
+    .cf-canvas {
+        justify-content: flex-start;
+    }
+
+    .cf-sheet {
+        width: 100%;
+    }
+}
+
+@media (max-width: 560px) {
+    .cf-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .cf-form {
+        padding: 14px;
+    }
+
+    .cf-head-actions .cf-primary .cf-btn-label {
+        display: none;
+    }
+
+    .cf-head-actions .cf-primary {
+        width: 34px;
+        padding: 0;
+    }
+
+    .cf-strip-cta {
+        display: none;
+    }
+}
+
+/* ---------------------------------------------------------------- 动效降级 */
+
+@media (prefers-reduced-motion: reduce) {
+    .cf-spin {
+        animation-duration: 2.4s;
+    }
+
+    .cf-bar,
+    .cf-btn,
+    .cf-strip,
+    .cf-panel {
+        transition: none;
+    }
+
+    .cf-pill[data-tone="busy"],
+    .cf-overlay-generating::before {
+        animation: none;
+    }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漫格 · 渲染预览</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+    html, body { margin: 0; background: #2a2825; }
+    body { padding: 24px; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+    .wrap { display: flex; flex-direction: column; gap: 18px; align-items: center; }
+    .cf-dialog { position: static; max-height: none; height: auto; }
+    .cf-shell { height: auto; }
+    .cf-body { overflow: visible; }
+    .cf-canvas { padding: 10px; }
+    .cf-sheet { width: 620px; animation: none; }
+    .label { color: #cfc6b6; font-size: 12px; letter-spacing: .2em; }
+    #export { width: 620px; display: block; border: 1px solid #444; }
+    #export[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <span class="label">DOM 预览</span>
+    <dialog class="cf-dialog" open>
+        <div class="cf-shell">
+            <div class="cf-body">
+                <div class="cf-canvas" id="sheet"></div>
+            </div>
+        </div>
+    </dialog>
+    <span class="label">CANVAS 导出</span>
+    <img id="export" hidden alt="导出预览">
+</div>
+<script type="module">
+    import { renderSheet, composePng } from '../render.mjs';
+    import { makePreviewImages, previewRecord } from './fixtures.mjs';
+
+    const record = previewRecord(makePreviewImages());
+    renderSheet(document.querySelector('#sheet'), record, {});
+
+    if (new URLSearchParams(location.search).has('export')) {
+        const blob = await composePng(record, { width: 1000 });
+        const image = document.querySelector('#export');
+        image.src = URL.createObjectURL(blob);
+        image.hidden = false;
+        document.querySelector('#sheet').closest('.cf-dialog').hidden = true;
+        document.querySelectorAll('.label')[0].hidden = true;
+    }
+</script>
+</body>
+</html>

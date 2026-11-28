@@ -1,0 +1,10 @@
+{
+  "name": "comic-frame",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SillyTavern 对话漫画扩展：酒馆模型分镜 + ComfyUI 出图 + 程序排字",
+  "scripts": {
+    "test": "node tests/logic.test.mjs && node tests/render.test.mjs"
+  }
+}

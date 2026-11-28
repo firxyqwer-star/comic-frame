@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漫格 · 工作台视觉预览</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+    html, body { margin: 0; min-height: 100%; background: #0b0a08; }
+    body { display: grid; place-items: center; padding: 28px; }
+    .cf-dialog { position: static; }
+    .cf-canvas { overflow: visible; }
+    .cf-sheet { width: 560px; }
+    @media (max-width: 860px) {
+        body { padding: 0; place-items: stretch; }
+        .cf-dialog { width: 100vw; }
+        .cf-sheet { width: 100%; }
+    }
+</style>
+</head>
+<body>
+<div id="debug" hidden style="position:fixed;left:0;top:0;z-index:9999;background:#fff;color:#000;font:12px monospace;padding:4px 6px;"></div>
+<script>
+    if (new URLSearchParams(location.search).has('debug')) {
+        const badge = document.getElementById('debug');
+        badge.hidden = false;
+        badge.textContent = `inner=${innerWidth} scroll=${document.documentElement.scrollWidth} dpr=${devicePixelRatio}`;
+    }
+</script>
+<dialog class="cf-dialog" open>
+    <div class="cf-shell">
+        <header class="cf-head">
+            <div class="cf-brand">
+                <span class="cf-seal">漫</span>
+                <div class="cf-brand-text"><strong>漫格</strong><span>MANGA DESK</span></div>
+            </div>
+            <div class="cf-project">
+                <h2 class="cf-title">雨夜归途</h2>
+                <p class="cf-meta">第 12 楼 · 4/4 格 · 自动</p>
+            </div>
+            <div class="cf-head-actions">
+                <button class="menu_button cf-btn cf-ghost" type="button"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="cf-btn-label">重新改编</span></button>
+                <button class="menu_button cf-btn cf-ghost" type="button"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h8"/></svg></span><span class="cf-btn-label">复制分镜</span></button>
+                <button class="menu_button cf-btn cf-primary" type="button"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></span><span class="cf-btn-label">导出 PNG</span></button>
+                <button class="menu_button cf-btn cf-icon-btn" type="button"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+            </div>
+        </header>
+
+        <div class="cf-progress">
+            <div class="cf-bar" style="width:100%"></div>
+            <span class="cf-progress-text">已出图 4 / 4 格</span>
+        </div>
+
+        <div class="cf-body cf-has-panels">
+            <section class="cf-stage">
+                <div class="cf-stage-bar">
+                    <span class="cf-count">4 / 4 格</span>
+                    <label class="cf-bar-field"><span class="cf-bar-label">版式</span><select class="cf-layout-select"><option>自动</option></select></label>
+                    <span class="cf-bar-spacer"></span>
+                    <button class="menu_button cf-btn cf-primary" type="button"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg></span><span class="cf-btn-label">生成未完成</span></button>
+                </div>
+                <div class="cf-canvas" id="sheet"></div>
+            </section>
+
+            <section class="cf-setup" id="draft" hidden>
+                <div class="cf-hero">
+                    <div class="cf-hero-art">
+                        <span class="cf-hero-frame f1"></span><span class="cf-hero-frame f2"></span><span class="cf-hero-sun"></span><span class="cf-hero-ink">漫</span><span class="cf-hero-dots"></span>
+                    </div>
+                    <div class="cf-hero-copy">
+                        <span class="cf-kicker">NEW PAGE</span>
+                        <h3 class="cf-hero-title">把这一段，画成漫画。</h3>
+                        <p class="cf-hero-lead">分镜交给当前模型，画面交给 ComfyUI，对白由插件排字。</p>
+                        <ol class="cf-steps">
+                            <li><b>01</b><span>选正文</span></li>
+                            <li><b>02</b><span>规划分镜</span></li>
+                            <li><b>03</b><span>逐格出图</span></li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="cf-form">
+                    <label class="cf-field">
+                        <span class="cf-field-label">待改编正文（可删掉状态栏、变量更新等不想画的部分）</span>
+                        <textarea class="text_pole cf-source" rows="6">雨下了一夜。黎雾撑着伞站在旧街口，路灯坏了三次。她抬头，看见林舟站在门边，手还搭在门把上。
+
+“别走。”黎雾说。
+
+林舟回头，雨水顺着屋檐落下。“我很快就回来，等雨停。”</textarea>
+                    </label>
+                    <div class="cf-controls">
+                        <label class="cf-field cf-field-inline"><span class="cf-field-label">格数</span><select><option>4 格</option></select></label>
+                        <label class="cf-field cf-field-inline"><span class="cf-field-label">版式</span><select><option>自动</option><option>网格</option></select></label>
+                        <label class="cf-field cf-field-inline cf-grow"><span class="cf-field-label">本次画风</span><input class="text_pole" value="masterpiece, anime manga illustration, cinematic lighting"></label>
+                    </div>
+                    <div class="cf-actions">
+                        <button class="menu_button cf-btn cf-primary cf-wide" type="button"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m4 20 12-12"/><path d="M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span><span class="cf-btn-label">开始改编</span></button>
+                        <p class="cf-hint">会调用当前酒馆模型一次，产生额外用量；出图按 ComfyUI 的耗时另算。</p>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="cf-side" aria-label="单格设置">
+                <div class="cf-side-inner">
+                    <div class="cf-side-head">
+                        <div class="cf-side-kicker"><span class="cf-kicker">PANEL 02</span><span class="cf-pill" data-tone="ok">已出图</span></div>
+                        <h3 class="cf-side-title">近景</h3>
+                        <p class="cf-side-desc">黎雾抬头，雨水顺着伞骨滴落。镜头略低，背景是虚化的旧街灯与雨丝。</p>
+                        <div class="cf-side-tags"><span class="cf-tag">旁白 · 雨下了一夜</span></div>
+                    </div>
+
+                    <div class="cf-side-block">
+                        <span class="cf-side-label">对白</span>
+                        <ul class="cf-dialogue">
+                            <li><span class="cf-anchor-tag">tl</span><strong>黎雾</strong><span class="cf-line-text">“别走。”</span></li>
+                            <li><span class="cf-anchor-tag">br</span><strong>林舟</strong><span class="cf-line-text">“我很快就回来，等雨停。”</span></li>
+                        </ul>
+                    </div>
+
+                    <label class="cf-field cf-side-field">
+                        <span class="cf-field-label">英文画面标签</span>
+                        <textarea class="text_pole cf-tags" rows="4" spellcheck="false">close-up, rain, night, looking up, wet hair, umbrella, rim light, cinematic</textarea>
+                    </label>
+
+                    <label class="cf-field cf-side-field">
+                        <span class="cf-field-label">种子</span>
+                        <div class="cf-seed-row">
+                            <input class="text_pole cf-seed-input" type="number" value="1938440211">
+                            <button class="menu_button cf-btn cf-icon-btn" type="button" title="随机种子"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.1"/><circle cx="15" cy="15" r="1.1"/><circle cx="15" cy="9" r="1.1"/><circle cx="9" cy="15" r="1.1"/></svg></span></button>
+                        </div>
+                    </label>
+
+                    <details class="cf-side-detail" open>
+                        <summary>送图提示词</summary>
+                        <pre class="cf-prompt">masterpiece, best quality, very aesthetic, anime manga illustration, clean lineart, soft cel shading, cinematic composition, detailed background, absurdres, highres, 1girl, long silver hair, blue eyes, close-up, rain, night, looking up, wet hair, umbrella</pre>
+                    </details>
+
+                    <div class="cf-side-actions">
+                        <button class="menu_button cf-btn cf-primary cf-wide" type="button"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span><span class="cf-btn-label">重画本格</span></button>
+                        <button class="menu_button cf-btn cf-ghost" type="button"><span class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3"/><path d="M8 21v-7h8v7"/></svg></span><span class="cf-btn-label">保存</span></button>
+                    </div>
+
+                    <p class="cf-side-note">改标签会写入本次分镜；点「保存」或「重画本格」后才会存进聊天。点骰子换种子再重画，可得到新构图。</p>
+                </div>
+            </aside>
+        </div>
+
+        <footer class="cf-foot">
+            <span>v0.1.0 · 分镜用当前模型，画面走 ComfyUI；对白由插件排字</span>
+            <span class="cf-foot-keys">← → 切换分镜 · Esc 关闭</span>
+        </footer>
+    </div>
+</dialog>
+
+<script type="module">
+    import { renderSheet } from '../render.mjs';
+    import { makePreviewImages, previewRecord } from './fixtures.mjs';
+
+    const record = previewRecord(makePreviewImages());
+    record.title = '雨夜归途';
+    renderSheet(document.querySelector('#sheet'), record, { selected: 1 });
+    document.querySelectorAll('.cf-panel')[1]?.classList.add('is-selected');
+
+    if (new URLSearchParams(location.search).has('draft')) {
+        document.querySelector('.cf-dialog').classList.add('cf-is-draft');
+        document.querySelector('.cf-body').classList.remove('cf-has-panels');
+        document.querySelector('.cf-stage').hidden = true;
+        document.querySelector('.cf-side').hidden = true;
+        document.querySelector('#draft').hidden = false;
+        document.querySelector('.cf-progress').hidden = true;
+        document.querySelector('.cf-title').textContent = '新的一页';
+        document.querySelector('.cf-meta').textContent = '第 12 楼 · 准备改编';
+    }
+</script>
+</body>
+</html>
